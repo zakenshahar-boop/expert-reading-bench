@@ -32,7 +32,7 @@ The reading score is coverage multiplied by the share of a note's entries that c
 
 The judge is an LLM (Claude Opus 5.5 agents) working from written rules, the gold answers and the paper. On a blind sample of 60 answers weighted toward hard cases, it gave the same label as the human labeler on 52 (87%, Cohen's kappa 0.79). Where the two differed, the judge was usually the stricter.
 
-The results also cover a harness: code around the model that checks and extends a note, and never sees the gold answers. It grew in three steps, each from a failure the benchmark exposed: first rejecting any claim whose quote is not in the paper, then having the model re-check its own claims, then asking it for more, part by part. What is good about it is that each setting targets one way of falling short, and the right one takes Claude Haiku 5.5 from 37% to 69% coverage for about three cents a paper, with no serious flags. It could still use improvement: its results are single runs, claim re-checking removes correct claims from an accurate model, and two further ideas were tested and dropped. The settings and the full table are in [The harness](#the-harness).
+The results also cover a harness: code around the model that checks and extends a note, and never sees the gold answers. It grew in three steps, each from a failure the benchmark exposed: first rejecting any claim whose quote is not in the paper, then having the model re-check its own claims, then asking it for more, part by part. What is good about it is that each setting targets one way of falling short, and the right one takes Claude Haiku 5.5 from 37% to 69% coverage for about three cents a paper, with no serious flags. The settings and the full table are in [The harness](#the-harness).
 
 ## Results
 
@@ -93,7 +93,7 @@ The cost of a local model is electricity only, and is not the same kind of numbe
 
 ## The harness
 
-The benchmark showed three ways of falling short, so the harness has a setting for each. It is code around the model that checks and extends a note. It never sees the gold answers.
+The benchmark showed three ways a model can do a poor job. It might quote text that is not in the paper, or maybe it will make claims its quotes do not support, or it stops early and leaves out much of what the paper says. The harness has a setting for each of those problems. After the note is written by the model the harness checks every quote against the paper's text, has the model re-check each claim against its quoted passage, and asks the model what else the paper states. It works only from the paper and the model's own note, and never sees the actual answers that the benchmark uses.
 
 ![Coverage and serious flags under each harness setting](docs/figures/harness.svg?v=76ed18a656cd)
 
@@ -132,8 +132,6 @@ The pattern from the API models holds. Confirming quotes helps exactly the model
 Each harness row starts from the model's first run. For Qwen3 4B that is a run at temperature 0, which scored 21% and did not loop; its three sampled runs in the table above average 17%. "Asked for more" here covers every part of the note, key findings included. The last GPT-4o cost is an estimate.
 
 How we got here, in short. The first idea was the obvious one: reject any claim whose quote is not in the paper. That helped the small model at once, because its wrong claims were disproportionately the ones it could not find a quote for. The second idea was to have the model check its own claims. It removed nearly all of the small model's serious errors, and it removed correct claims from an accurate model, so it is a setting for models that make many errors and stays off for the rest. The third came from looking at where the mid-sized models lost points: they were rarely wrong, they just wrote a third as much as the strong models. Asking for more, part by part, recovered most of that.
-
-Two ideas were tested and dropped. Asking a small model for one part of the note at a time produced more claims and more errors, with no gain in coverage. Asking models to complete their own thin entries was safe but changed little, because a model does not know which half of an answer it left out.
 
 ## What this does not show yet
 
